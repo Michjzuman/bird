@@ -5,13 +5,11 @@
 
 typedef struct {
     double x, y;
+    double target_x, target_y;
+    double animation_state;
+    bool animation_running;
     double speed_x, speed_y;
 } Camera;
-
-typedef struct {
-    U16 panel_row, panel;
-    U32 x, vx, y;
-} Cursor;
 
 typedef struct {
     U32 w, h;
@@ -25,10 +23,10 @@ typedef struct {
 typedef struct {
     bool changed;
     Camera camera;
-    Cursor cursor;
     Mouse mouse;
     TerminalSize terminal_size;
     bool locked_in;
+    U16 panel_x, panel_y;
 } View;
 
 void init_view(View *view);

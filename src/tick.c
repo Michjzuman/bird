@@ -6,9 +6,9 @@
 #define KEY_ESCAPE 27
 
 void update_content(Scene *scene, View *view, int key) {
-    Cursor *c = &view->cursor;
-    PanelRow *row = &scene->panel_rows[c->panel_row];
-    Panel *panel = &row->panels[c->panel];
+    Cursor *c = &scene->panel_rows[view->panel_x].panels[view->panel_y].cursor;
+    PanelRow *row = &scene->panel_rows[view->panel_x];
+    Panel *panel = &row->panels[view->panel_y];
     switch (panel->type) {
         case EDITOR_PANEL:
             update_editor_content(scene, view, key);
@@ -16,6 +16,11 @@ void update_content(Scene *scene, View *view, int key) {
         default:
             break;
     }
+}
+
+void shoot_cursor(Scene *scene, View *view) {
+    Cursor *c = &scene->panel_rows[view->panel_x].panels[view->panel_y].cursor;
+    
 }
 
 void tick(Scene *scene, View *view) {
@@ -34,6 +39,8 @@ void tick(Scene *scene, View *view) {
 
     Camera *camera = &view->camera;
     Camera old_camera = *camera;
+    PanelRow *selected_row = &scene->panel_rows[view->panel_x];
+    Panel *selected_panel = &selected_row->panels[view->panel_y];
 
     int key = getch();
     if (view->locked_in) {
@@ -46,13 +53,7 @@ void tick(Scene *scene, View *view) {
     } else {
         switch (key) {
             case 'q':
-                save_editor_file(
-                    &scene->panel_rows[
-                        view->cursor.panel_row
-                    ].panels[
-                        view->cursor.panel
-                    ].data.editor
-                );
+                save_editor_file(&selected_panel->data.editor);
                 endwin(); exit(0); break;
             case 'w': case KEY_UP:
                 camera->speed_y--; break;
@@ -62,6 +63,8 @@ void tick(Scene *scene, View *view) {
                 camera->speed_y++; break;
             case 'a': case KEY_LEFT:
                 camera->speed_x--; break;
+            case KEY_ENTER: case '\n':
+                shoot_cursor(scene, view); break;
         }
         ///* this is the first part of bird ever written in bird:
         for (U16 x = 0; x < scene->panel_row_count; x++) {
@@ -69,8 +72,13 @@ void tick(Scene *scene, View *view) {
             for (U16 y = 0; y < row->panel_count; y++) {
                 Panel *panel = &row->panels[y];
                 if (key == panel->keybind) {
-                    camera->x = get_row_x(scene, x);
-                    camera->y = get_panel_y(scene, x, y);
+                    //camera->x = get_row_x(scene, x);
+                    //camera->y = get_panel_y(scene, x, y) + selected_panel->cursor.y;
+                    view->panel_x = x; view->panel_y = y;
+                    view->locked_in = true;
+                    camera->speed_x = 0;
+                    camera->speed_y = 0;
+                    view->changed = true;
                 }
             }
         } 

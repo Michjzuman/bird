@@ -7,11 +7,11 @@ void draw_char(Scene *scene, View *view, U32 x, U32 y, char ch) {
     I64 cam_x = view->camera.x;
     I64 cam_y = view->camera.y;
 
-    Cursor *c = &view->cursor;
-    PanelRow *row = &scene->panel_rows[c->panel_row];
-    Panel *panel = &row->panels[c->panel];
-    U32 row_x = get_row_x(scene, c->panel_row);
-    U32 panel_y = get_panel_y(scene, c->panel_row, c->panel);
+    Cursor *c = &scene->panel_rows[view->panel_x].panels[view->panel_y].cursor;
+    PanelRow *row = &scene->panel_rows[view->panel_x];
+    Panel *panel = &row->panels[view->panel_y];
+    U32 row_x = get_row_x(scene, view->panel_x);
+    U32 panel_y = get_panel_y(scene, view->panel_x, view->panel_y);
     U32 cx = row_x + c->vx + 2 - cam_x;
     U32 cy = panel_y + c->y + 1 - cam_y;
     
@@ -68,7 +68,9 @@ void draw_panel_rows(Scene *scene, View *view) {
     for (U16 x = 0; x < scene->panel_row_count; x++) {
         PanelRow *row = &scene->panel_rows[x];
         for (U16 y = 0; y < row->panel_count; y++) {
-            draw_panel(scene, view, x, y);
+            if (panel_is_visible(scene, view, x, y)) {
+                draw_panel(scene, view, x, y);
+            }
         }
     }
 }
@@ -131,8 +133,9 @@ void draw_scene(Scene *scene, View *view) {
         draw_panel_rows(scene, view);
         for (U16 x = 0; x < scene->panel_row_count; x++) {
             for (U16 y = 0; y < scene->panel_rows[x].panel_count; y++) {
-                PanelRow *row = &scene->panel_rows[x];
-                draw_content(scene, view, x, y);
+                if (panel_is_visible(scene, view, x, y)) {
+                    draw_content(scene, view, x, y);
+                }
             }
         }
         draw_easteregg(scene, view);

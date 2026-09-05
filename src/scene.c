@@ -64,5 +64,21 @@ void add_panel(Scene *scene, U16 x) {
     row->panels = realloc(row->panels, row->panel_count * sizeof(Panel));
     Panel *panel = &row->panels[row->panel_count - 1];
     panel->keybind = keybinds[next_keybind];
+    panel->cursor = (Cursor){0, 0, 0};
     next_keybind++;
 }
+
+bool panel_is_visible(Scene *scene, View *view, U16 x, U16 y) {
+    PanelRow *row = &scene->panel_rows[x];
+    Panel *panel = &row->panels[y];
+    Camera *cam = &view->camera;
+    U32 px = get_row_x(scene, x);
+    U32 py = get_panel_y(scene, x, y);
+    return (
+        !(px >= cam->x + row->w + view->terminal_size.w) &&
+        !(px + row->w < cam->x) &&
+        !(py >= cam->y + panel->h + view->terminal_size.h) &&
+        !(py + panel->h < cam->y)
+    );
+}
+

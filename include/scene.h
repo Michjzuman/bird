@@ -1,7 +1,7 @@
 #ifndef SCENE_H
 #define SCENE_H
 
-#include <curses.h>
+#include <ncurses.h>
 
 #include "types.h"
 #include "view.h"
@@ -21,10 +21,15 @@ typedef union {
 } PanelData;
 
 typedef struct {
+    U32 x, vx, y;
+} Cursor;
+
+typedef struct {
     U8 type;
     U32 h;
     PanelData data;
     int keybind;
+    Cursor cursor;
 } Panel;
 
 typedef struct {
@@ -56,5 +61,7 @@ void add_panel(Scene *, U16 x);
 U32 get_row_x(Scene *, U16 x);
 
 U32 get_panel_y(Scene *, U16 x, U16 y);
+
+bool panel_is_visible(Scene *, View *, U16 x, U16 y);
 
 #endif

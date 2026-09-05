@@ -81,9 +81,9 @@ static void delete_editor_line(Panel *panel, U32 y) {
 }
 
 void update_editor_content(Scene *scene, View *view, int key) {
-    Cursor *c = &view->cursor;
-    PanelRow *row = &scene->panel_rows[c->panel_row];
-    Panel *panel = &row->panels[c->panel];
+    Cursor *c = &scene->panel_rows[view->panel_x].panels[view->panel_y].cursor;
+    PanelRow *row = &scene->panel_rows[view->panel_x];
+    Panel *panel = &row->panels[view->panel_y];
     EditorData *content = &panel->data.editor;
     EditorLine *line = &content->lines[c->y];
     bool changed = true;
